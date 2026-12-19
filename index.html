@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MaxxECU Log Viewer</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M2 24 L9 14 L14 19 L22 6 L30 16' fill='none' stroke='%23ff7a1a' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 24 L9 14 L14 19 L22 6 L30 16" /></svg>
+        <span>MaxxECU <b>Log Viewer</b></span>
+      </div>
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-view="timeline" role="tab">Timeline</button>
+        <button class="tab" data-view="scatter" role="tab">Scatter</button>
+      </div>
+      <div class="ecu" id="ecuInfo"></div>
+      <div class="actions">
+        <button class="btn" id="exportBtn" disabled title="Export visible range as CSV">Export CSV</button>
+        <label class="btn primary">
+          Open logs
+          <input type="file" id="fileInput" multiple accept=".MaxxECU-Zip-log,.maxxlog,.zip" hidden />
+        </label>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <section class="panel logs-panel">
+          <h2>Logs <span id="logCount"></span></h2>
+          <ul id="logList" class="log-list"></ul>
+        </section>
+        <section class="panel channels-panel">
+          <h2>
+            Channels
+            <span class="chan-tools">
+              <button class="link" id="selDefault" title="Reset to default selection">default</button>
+              <button class="link" id="selNone">none</button>
+            </span>
+          </h2>
+          <input id="chanSearch" type="search" placeholder="Filter channels…" autocomplete="off" />
+          <ul id="chanList" class="chan-list"></ul>
+        </section>
+      </aside>
+
+      <main class="main">
+        <div id="dropzone" class="dropzone">
+          <div class="drop-inner">
+            <svg viewBox="0 0 64 40" aria-hidden="true"><path d="M2 34 L16 18 L26 26 L42 6 L62 24" /></svg>
+            <h1>Drop MaxxECU logs here</h1>
+            <p><code>.MaxxECU-Zip-log</code> or <code>.maxxlog</code> files — everything is parsed locally in your browser.</p>
+            <label class="btn primary">Choose files<input type="file" id="fileInput2" multiple accept=".MaxxECU-Zip-log,.maxxlog,.zip" hidden /></label>
+          </div>
+        </div>
+
+        <section id="timelineView" class="view" hidden>
+          <div class="toolbar">
+            <span id="rangeLabel" class="range-label"></span>
+            <span class="hint">Drag to zoom · wheel to zoom · shift+drag / middle-drag to pan · double-click to reset · ←/→ step cursor</span>
+            <button class="btn small" id="resetZoom">Reset zoom</button>
+          </div>
+          <div id="charts" class="charts"></div>
+          <div id="overview" class="overview"></div>
+        </section>
+
+        <section id="scatterView" class="view" hidden>
+          <div class="toolbar scatter-controls">
+            <label>X <select id="scX"></select></label>
+            <label>Y <select id="scY"></select></label>
+            <label>Colour <select id="scZ"></select></label>
+            <label class="check"><input type="checkbox" id="scRange" checked /> visible time range only</label>
+            <span id="scInfo" class="hint"></span>
+          </div>
+          <div class="scatter-wrap">
+            <canvas id="scatter"></canvas>
+            <div id="scLegend" class="sc-legend"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast" class="toast" hidden></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

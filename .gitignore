@@ -1,0 +1,9 @@
+node_modules
+dist
+.DS_Store
+# Private sample logs (contain ECU serial + tune)
+log_*/
+*.MaxxECU-Zip-log
+*.maxxlog
+bun.lock
+.impeccable/hook.cache.json
