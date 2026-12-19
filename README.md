@@ -1,6 +1,6 @@
 # MaxxECU Log Viewer
 
-**Live:** https://donpui.github.io/maxxecu-log-viewer/
+**Live:** https://maxx.boringapp.lt/
 
 A browser-based viewer for MaxxECU data logs (`.MaxxECU-Zip-log` / `.maxxlog`). All parsing happens locally in the browser; nothing is uploaded.
 

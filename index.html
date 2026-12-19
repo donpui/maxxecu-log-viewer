@@ -3,8 +3,57 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MaxxECU Log Viewer</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M2 24 L9 14 L14 19 L22 6 L30 16' fill='none' stroke='%23ff7a1a' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
+    <title>MaxxECU Log Viewer: free online viewer for MaxxECU data logs</title>
+    <meta name="description" content="Open MaxxECU .MaxxECU-Zip-log and .maxxlog files in your browser. Synced channel graphs, zoom, min/avg/max stats, RPM × MAP scatter plots and CSV export. Free, no install, nothing uploaded." />
+    <meta name="keywords" content="MaxxECU, MaxxECU log viewer, maxxlog, MaxxECU-Zip-log, MTune, ECU data log, datalog viewer, engine tuning, VE tuning, lambda, MAP, RPM" />
+    <meta name="author" content="donpui" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#0e1013" />
+    <link rel="canonical" href="https://maxx.boringapp.lt/" />
+
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="manifest" href="./site.webmanifest" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="MaxxECU Log Viewer" />
+    <meta property="og:url" content="https://maxx.boringapp.lt/" />
+    <meta property="og:title" content="MaxxECU Log Viewer" />
+    <meta property="og:description" content="Free in-browser viewer for MaxxECU data logs: synced graphs, zoom, stats, scatter plots and CSV export. Nothing is uploaded." />
+    <meta property="og:image" content="https://maxx.boringapp.lt/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="MaxxECU Log Viewer showing RPM, MAP and throttle graphs from an engine log" />
+    <meta property="og:locale" content="en_US" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="MaxxECU Log Viewer" />
+    <meta name="twitter:description" content="Free in-browser viewer for MaxxECU data logs: synced graphs, zoom, stats, scatter plots and CSV export." />
+    <meta name="twitter:image" content="https://maxx.boringapp.lt/og-image.png" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "MaxxECU Log Viewer",
+        "url": "https://maxx.boringapp.lt/",
+        "description": "Browser-based viewer for MaxxECU engine data logs (.MaxxECU-Zip-log, .maxxlog) with synced channel graphs, statistics, scatter plots and CSV export. Files are parsed locally and never uploaded.",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any (web browser)",
+        "browserRequirements": "Requires JavaScript",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+        "image": "https://maxx.boringapp.lt/og-image.png",
+        "featureList": [
+          "Open .MaxxECU-Zip-log and .maxxlog files",
+          "Time-synced stacked channel graphs with zoom and pan",
+          "Cursor readout and min/avg/max for every channel",
+          "Scatter plots such as RPM vs MAP coloured by lambda error",
+          "Channel explanations (MAP, TPS rate, CLT/IAT trims, …)",
+          "CSV export"
+        ]
+      }
+    </script>
   </head>
   <body>
     <header class="topbar">
@@ -52,6 +101,14 @@
             <h1>Drop MaxxECU logs here</h1>
             <p><code>.MaxxECU-Zip-log</code> or <code>.maxxlog</code> files — everything is parsed locally in your browser.</p>
             <label class="btn primary">Choose files<input type="file" id="fileInput2" multiple accept=".MaxxECU-Zip-log,.maxxlog,.zip" hidden /></label>
+            <ul class="drop-features">
+              <li>Synced channel graphs with zoom &amp; pan</li>
+              <li>Min / avg / max over any range</li>
+              <li>RPM × MAP scatter, coloured by lambda error</li>
+              <li>Plain-language channel explanations</li>
+              <li>CSV export</li>
+            </ul>
+            <p class="drop-foot">Unofficial tool, not affiliated with MaxxECU. <a href="https://github.com/donpui/maxxecu-log-viewer" target="_blank" rel="noopener">Source on GitHub</a></p>
           </div>
         </div>
 
