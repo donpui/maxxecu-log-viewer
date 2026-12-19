@@ -3,6 +3,7 @@ import 'uplot/dist/uPlot.min.css';
 import './style.css';
 import { parseAnyLog, toCsv, type Channel, type MaxxLog } from './parser.ts';
 import { drawScatter } from './scatter.ts';
+import { channelInfo } from './channels.ts';
 
 // ---------------------------------------------------------------- state
 
@@ -197,7 +198,7 @@ function renderChannelList() {
         const col = colorOf(log, c);
         li.innerHTML = `
           <span class="sw" style="${on ? `background:${col}` : ''}"></span>
-          <span class="cn" title="${esc(c.label)} · scale ${c.scale}">${esc(c.name)}</span>
+          <span class="cn" data-tip="${esc(c.name)}">${esc(c.name)}</span>
           <span class="cv"></span>
           <span class="cs"></span>`;
         li.addEventListener('click', () => toggleChannel(c.name));
@@ -254,7 +255,7 @@ function buildCharts() {
     const label = document.createElement('div');
     label.className = 'pane-label';
     const col = colorOf(log, ch);
-    label.innerHTML = `<b style="color:${col}">${esc(ch.name)}</b><span class="v"></span><span class="u">${esc(ch.unit)}</span>`;
+    label.innerHTML = `<b data-tip="${esc(ch.name)}" style="color:${col}">${esc(ch.name)}</b><span class="v"></span><span class="u">${esc(ch.unit)}</span>`;
     pane.appendChild(label);
     els.charts.appendChild(pane);
 
@@ -660,6 +661,55 @@ window.addEventListener('resize', () => {
     else renderScatter();
   }, 120);
 });
+
+// ---------------------------------------------------------------- channel tooltips
+
+const tip = document.createElement('div');
+tip.className = 'tip';
+tip.hidden = true;
+document.body.appendChild(tip);
+let tipTimer = 0;
+let tipTarget: HTMLElement | null = null;
+
+document.addEventListener('mouseover', (e) => {
+  const el = (e.target as HTMLElement).closest<HTMLElement>('[data-tip]');
+  if (el === tipTarget) return;
+  hideTip();
+  if (!el) return;
+  tipTarget = el;
+  tipTimer = window.setTimeout(() => showTip(el), 350);
+});
+document.addEventListener('mousedown', hideTip);
+els.charts.addEventListener('scroll', hideTip);
+els.chanList.addEventListener('scroll', hideTip);
+
+function showTip(el: HTMLElement) {
+  const log = activeLog();
+  const ch = log?.channels.find((c) => c.name === el.dataset.tip);
+  if (!ch) return;
+  const info = channelInfo(ch.name);
+  tip.innerHTML = `
+    <div class="tip-head"><b>${esc(info?.title ?? ch.name)}</b>${info ? `<span class="tip-group">${info.group}</span>` : ''}</div>
+    <p>${info ? esc(info.desc) : 'No description available for this channel yet.'}</p>
+    <div class="tip-meta">${esc(ch.label)}${ch.unit ? ` · ${esc(ch.unit)}` : ''} · resolution ${+ch.scale.toPrecision(6)}</div>`;
+  tip.hidden = false;
+  const r = el.getBoundingClientRect();
+  const tw = tip.offsetWidth;
+  const th = tip.offsetHeight;
+  let left = r.right + 12;
+  let top = r.top - 6;
+  if (left + tw > innerWidth - 8) left = Math.max(8, r.left);
+  if (left !== r.right + 12) top = r.bottom + 6; // fell back to below the element
+  if (top + th > innerHeight - 8) top = Math.max(8, r.top - th - 6);
+  tip.style.left = `${left}px`;
+  tip.style.top = `${top}px`;
+}
+
+function hideTip() {
+  clearTimeout(tipTimer);
+  tipTarget = null;
+  tip.hidden = true;
+}
 
 // ---------------------------------------------------------------- helpers
 

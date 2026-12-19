@@ -12,6 +12,7 @@
 
 import { unzipSync } from 'fflate';
 import { decompressLz4Frame, isLz4Frame } from './lz4.ts';
+import { channelInfo } from './channels.ts';
 
 export interface Channel {
   name: string; // without the "[id]" suffix
@@ -88,7 +89,7 @@ export function parseMaxxlogBinary(
       label: h.label,
       scale: h.scale,
       data,
-      unit: guessUnit(name),
+      unit: channelInfo(name) ? (channelInfo(name)!.unit ?? '') : guessUnit(name),
       decimals,
     };
   });
