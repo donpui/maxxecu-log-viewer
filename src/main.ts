@@ -4,6 +4,7 @@ import './style.css';
 import { parseAnyLog, toCsv, type Channel, type MaxxLog } from './parser.ts';
 import { drawScatter } from './scatter.ts';
 import { channelInfo } from './channels.ts';
+import { setupShare } from './share.ts';
 
 // ---------------------------------------------------------------- state
 
@@ -54,6 +55,7 @@ const els = {
   rangeLabel: $('rangeLabel'),
   ecuInfo: $('ecuInfo'),
   exportBtn: $<HTMLButtonElement>('exportBtn'),
+  shareBtn: $<HTMLButtonElement>('shareBtn'),
   toast: $('toast'),
   scX: $<HTMLSelectElement>('scX'),
   scY: $<HTMLSelectElement>('scY'),
@@ -69,26 +71,29 @@ const colorOf = (log: MaxxLog, ch: Channel) => PALETTE[log.channels.indexOf(ch) 
 
 // ---------------------------------------------------------------- file loading
 
-async function loadFiles(files: FileList | File[]) {
+/** Opens the files and returns whether any of them held a log. */
+async function loadFiles(files: FileList | File[]): Promise<boolean> {
   const list = Array.from(files);
-  if (!list.length) return;
+  if (!list.length) return false;
   const errors: string[] = [];
   const added: MaxxLog[] = [];
   for (const f of list) {
     try {
       const bytes = new Uint8Array(await f.arrayBuffer());
-      added.push(...parseAnyLog(bytes, f.name));
+      const source = new File([bytes], f.name); // a copy, as the file on disk may change
+      added.push(...parseAnyLog(bytes, f.name).map((log) => ({ ...log, source })));
     } catch (e) {
       errors.push(`${f.name}: ${(e as Error).message}`);
     }
   }
   if (errors.length) toast(errors.join('\n'));
-  if (!added.length) return;
+  if (!added.length) return false;
 
   const collator = new Intl.Collator(undefined, { numeric: true });
   state.logs.push(...added);
   state.logs.sort((a, b) => collator.compare(a.fileName, b.fileName));
   selectLog(state.logs.indexOf(added[0]));
+  return true;
 }
 
 function selectLog(i: number) {
@@ -127,6 +132,7 @@ function renderAll() {
   els.timelineView.hidden = !hasLog || state.view !== 'timeline';
   els.scatterView.hidden = !hasLog || state.view !== 'scatter';
   els.exportBtn.disabled = !hasLog;
+  els.shareBtn.disabled = !hasLog;
   renderLogList();
   renderEcuInfo();
   renderChannelList();
@@ -806,3 +812,7 @@ function toast(msg: string) {
 }
 
 renderAll();
+setupShare({
+  currentFile: () => activeLog()?.source,
+  openFile: (file) => loadFiles([file]),
+});

@@ -11,7 +11,8 @@
   },
   "dependencies": {
     "fflate": "^0.8.4",
-    "uplot": "^1.6.32"
+    "uplot": "^1.6.32",
+    "wormhole-send": "github:donpui/wormhole-send#db5ef609be0be5019522cb72b33296df2defdd53"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

@@ -2,7 +2,7 @@
 
 **Live:** https://maxx.boringapp.lt/
 
-A browser-based viewer for MaxxECU data logs (`.MaxxECU-Zip-log` / `.maxxlog`). All parsing happens locally in the browser; nothing is uploaded.
+A browser-based viewer for MaxxECU data logs (`.MaxxECU-Zip-log` / `.maxxlog`). All parsing happens locally in the browser; logs stay on your device unless you share them.
 
 ```sh
 npm install
@@ -18,7 +18,20 @@ npm run test:parse   # parse every sample log in log_*/ and print a summary (log
 - Min / avg / max for each selected channel over the visible range
 - Scatter view (for example RPM × MAP coloured by lambda error), for the full log or the visible range
 - Export the visible range to CSV
+- Share a log with a one-time link
 - ECU hardware, firmware and serial read from the embedded tune
+
+## Sharing
+**Share** creates a link such as `https://maxx.boringapp.lt/share/#7-four-random-code-words`. Keep the tab open; when the other person opens the link, the log is sent to them, opens in their viewer and is saved to their downloads. The first person to open a link uses it up.
+
+The transfer is end-to-end encrypted with Magic Wormhole, using [wormhole-send](https://github.com/donpui/wormhole-send) and [web-spake2-js](https://github.com/donpui/web-spake2-js). It passes through Least Authority's public servers, which see only encrypted data. Anyone who gets the link first can receive the log, so send it privately.
+
+The ECU tune and serial embedded in a `.MaxxECU-Zip-log` are left out unless you choose to include them.
+
+To develop against local servers, run `docker compose up` in wormhole-send, then:
+```sh
+VITE_WORMHOLE_MAILBOX=ws://localhost:4000/v1 VITE_WORMHOLE_RELAY=ws://localhost:4002 npm run dev
+```
 
 ## File format (reverse-engineered)
 `.MaxxECU-Zip-log` is a ZIP containing:
