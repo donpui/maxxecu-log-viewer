@@ -233,6 +233,25 @@ function selectedChannels(log: MaxxLog): Channel[] {
   return log.channels.filter((c) => state.selected.includes(c.name));
 }
 
+/** Time readout that follows the cursor line. Rebuilt into the chart stack by buildCharts(). */
+const cursorTimeRow = document.createElement('div');
+cursorTimeRow.className = 'cursor-time-row';
+const cursorTime = document.createElement('div');
+cursorTime.className = 'cursor-time';
+cursorTime.hidden = true;
+cursorTimeRow.appendChild(cursorTime);
+
+function updateCursorTime(u: uPlot, log: MaxxLog) {
+  const { idx, left } = u.cursor;
+  cursorTime.hidden = idx == null || left == null || left < 0;
+  if (cursorTime.hidden) return;
+  cursorTime.textContent = fmtCursorTime(log.time[idx!]);
+  // Centre on the line, but stay inside the chart area.
+  const w = cursorTime.offsetWidth;
+  const x = u.over.offsetLeft + left! - w / 2;
+  cursorTime.style.transform = `translateX(${Math.max(0, Math.min(x, els.charts.clientWidth - w))}px)`;
+}
+
 function buildCharts() {
   const log = activeLog();
   destroyCharts();
@@ -320,6 +339,7 @@ function buildCharts() {
             label.querySelector('.v')!.textContent = idx == null ? '' : fmtVal(ch, ch.data[idx]);
             if (u === charts[0] || charts.length === 0) {
               state.cursor = idx ?? null;
+              updateCursorTime(u, log);
               scheduleValues();
             }
           },
@@ -330,6 +350,8 @@ function buildCharts() {
     u.over.addEventListener('wheel', (e) => onWheel(e, u), { passive: false });
     charts.push(u);
   });
+  cursorTime.hidden = true;
+  els.charts.appendChild(cursorTimeRow);
 
   buildOverview(log);
   updateRangeLabel();
@@ -756,6 +778,13 @@ function fmtAxisTime(s: number): string {
   const m = Math.floor(s / 60);
   const r = s - m * 60;
   return `${m}:${r.toFixed(1).padStart(4, '0')}`;
+}
+/** Cursor position to the millisecond, e.g. "12.340s" or "1:05.120". */
+function fmtCursorTime(s: number): string {
+  const ms = Math.round(s * 1000);
+  if (ms < 60000) return `${(ms / 1000).toFixed(3)}s`;
+  const m = Math.floor(ms / 60000);
+  return `${m}:${((ms - m * 60000) / 1000).toFixed(3).padStart(6, '0')}`;
 }
 function fmtDuration(s: number): string {
   if (s < 60) return `${s.toFixed(1)}s`;
