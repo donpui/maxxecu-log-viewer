@@ -640,6 +640,15 @@ els.chanSearch.addEventListener('input', () => {
   state.filter = els.chanSearch.value;
   renderChannelList();
 });
+$('selAll').addEventListener('click', () => {
+  // The list holds only the channels that match the filter; keep what else was selected.
+  const listed = Array.from(els.chanList.children, (li) => (li as HTMLElement).dataset.name!);
+  if (!listed.length) return;
+  state.selected = [...new Set([...state.selected, ...listed])];
+  saveSelection();
+  renderChannelList();
+  if (state.view === 'timeline') buildCharts();
+});
 $('selNone').addEventListener('click', () => {
   state.selected = [];
   saveSelection();
