@@ -10,7 +10,7 @@
 //   channelCount × { u8 nameLen, nameLen bytes "Name [id]", f32 scale }
 //   channelCount × rowCount × i16   (column-major, little-endian; value = raw × scale)
 
-import { unzipSync } from 'fflate';
+import { unzipSync, zipSync } from 'fflate';
 import { decompressLz4Frame, isLz4Frame } from './lz4.ts';
 import { channelInfo } from './channels.ts';
 
@@ -40,6 +40,7 @@ export interface MaxxLog {
   channels: Channel[];
   meta: Record<string, string>;
   tune: TuneInfo | null;
+  source?: File; // the file it came from, kept for sharing
 }
 
 const LABEL_RE = /^(.*?)\s*\[(\d+)\]\s*$/;
@@ -130,7 +131,7 @@ export function parseZipLog(bytes: Uint8Array, fileName: string): MaxxLog[] {
   const names = Object.keys(files);
   const metaName = names.find((n) => n.toLowerCase().endsWith('.logmetadata'));
   const meta = metaName ? parseMeta(new TextDecoder().decode(files[metaName])) : {};
-  const tuneName = names.find((n) => n.toLowerCase().endsWith('.maxxecu-save'));
+  const tuneName = names.find(isTuneFile);
   const tune = tuneName ? parseTuneInfo(files[tuneName]) : null;
 
   const logs = names.filter((n) => n.toLowerCase().endsWith('.maxxlog'));
@@ -141,8 +142,31 @@ export function parseZipLog(bytes: Uint8Array, fileName: string): MaxxLog[] {
 }
 
 export function parseAnyLog(bytes: Uint8Array, fileName: string): MaxxLog[] {
-  if (bytes[0] === 0x50 && bytes[1] === 0x4b) return parseZipLog(bytes, fileName);
+  if (isZip(bytes)) return parseZipLog(bytes, fileName);
   return [parseMaxxlogBinary(bytes, fileName)];
+}
+
+const isZip = (bytes: Uint8Array) => bytes[0] === 0x50 && bytes[1] === 0x4b;
+const isTuneFile = (name: string) => name.toLowerCase().endsWith('.maxxecu-save');
+
+/** Whether the file embeds the ECU tune, which also holds the ECU serial. */
+export function hasTune(bytes: Uint8Array): boolean {
+  let found = false;
+  if (isZip(bytes)) {
+    unzipSync(bytes, {
+      filter: (f) => {
+        found ||= isTuneFile(f.name);
+        return false; // only the names matter, so unpack nothing
+      },
+    });
+  }
+  return found;
+}
+
+/** The same log package with the embedded tune left out. */
+export function withoutTune(bytes: Uint8Array<ArrayBuffer>): Uint8Array<ArrayBuffer> {
+  if (!hasTune(bytes)) return bytes;
+  return zipSync(unzipSync(bytes, { filter: (f) => !isTuneFile(f.name) }));
 }
 
 function parseMeta(text: string): Record<string, string> {
